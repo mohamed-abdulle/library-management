@@ -1,5 +1,5 @@
-//rental table
 import DataTable, { type TableColumn } from "react-data-table-component";
+import { dueDaysCalculator } from "./dueDaysCalculator";
 import { BiLinkExternal } from "react-icons/bi";
 import { useState } from "react";
 import ConfirmationModal from "src/components/my-modal/ConfirmationModal";
@@ -20,6 +20,8 @@ import { MdUndo } from "react-icons/md";
 import { FiEdit } from "react-icons/fi";
 import { DEFAULT_PAGINATION_OPTIONS } from "src/utils/constants";
 import Loading from "src/components/loading/Loading";
+import RentalCard from "./rental-card/RentalCard";
+import useMediaQuery from "src/utils/custom-hooks/useMediaQuery";
 
 export const COLUMN_IDS = [
   "book",
@@ -50,6 +52,8 @@ type RentalTableProps = {
   paginationServer?: boolean;
   tableLoading?: boolean;
   resetDefaultPage?: boolean;
+  firstResize?: string;
+  secondResize?: string;
 } & (
   | {
       hideColumns?: RentalColumnId[];
@@ -75,7 +79,11 @@ export default function RentalTable({
   paginationServer = true,
   tableLoading,
   resetDefaultPage,
+  firstResize = "1000px",
+  secondResize = "650px",
 }: RentalTableProps) {
+  const isFirstResize = useMediaQuery(`(max-width: ${firstResize})`);
+  const isSecondResize = useMediaQuery(`(max-width: ${secondResize})`);
   const [openEditRental, setOpenEditRental] = useState(false);
   const [openViewRental, setOpenViewRental] = useState(false);
   const [selectedRecord, setSelectedRecord] = useState<RentalView | null>(null);
@@ -130,7 +138,7 @@ export default function RentalTable({
       name: "Book",
       selector: (row) => row.bookTitle,
       sortable: true,
-      grow: 4,
+      grow: 3,
     },
     {
       id: "customer",
@@ -144,6 +152,7 @@ export default function RentalTable({
       name: "Staff",
       selector: (row) => row.staffName,
       sortable: true,
+      omit: isFirstResize,
       grow: 3,
     },
     {
@@ -158,6 +167,7 @@ export default function RentalTable({
         </div>
       ),
       sortable: true,
+      omit: isFirstResize,
       grow: 2,
     },
     {
@@ -172,6 +182,7 @@ export default function RentalTable({
         </div>
       ),
       sortable: true,
+      omit: isFirstResize,
       grow: 2,
     },
     {
@@ -179,16 +190,13 @@ export default function RentalTable({
       name: "Days",
 
       cell: (row) => {
-        let days = 0;
-        if (row.returnedDate) days = 0;
-        else
-          days = Math.max(
-            0,
-            dateUtil.differenceInDays(dateUtil.today(), row.dueDate),
-          );
-        return <div className="danger-color font-bold">{days}</div>;
+        const { value, className } = dueDaysCalculator(row);
+
+        return <div className={`font-bold ${className}`}>{value}</div>;
       },
       minWidth: "60px",
+      center: true,
+      grow: 1,
     },
     {
       id: "status",
@@ -196,25 +204,28 @@ export default function RentalTable({
       cell: (row) => <div>{setupStatus(row)}</div>,
       sortable: true,
       minWidth: "114px",
+      grow: 1,
     },
     {
       id: "actions",
-      name: "Actions",
+      name: "",
+      right: true,
       cell: (record: RentalView) => {
         const status = record.status;
 
         return (
           <div className="flex text-2xl table-actions">
-            <BiLinkExternal
-              className="link-like"
-              onClick={() => {
-                setSelectedRecord(record);
-                setOpenViewRental(true);
-              }}
-            />
-
             <TableActionMenu
               items={[
+                {
+                  label: "View",
+                  icon: <BiLinkExternal />,
+                  standAlone: !isFirstResize,
+                  onClick: () => {
+                    setSelectedRecord(record);
+                    setOpenViewRental(true);
+                  },
+                },
                 {
                   label: "Return Book",
                   icon: <MdUndo />,
@@ -255,6 +266,7 @@ export default function RentalTable({
         );
       },
       sortable: true,
+      width: isFirstResize ? "60px" : "100px",
     },
   ];
 
@@ -271,21 +283,58 @@ export default function RentalTable({
   })();
 
   return (
-    <div className="my-table">
-      <DataTable
-        data={rentals}
-        columns={filteredColumns}
-        pagination={pagination}
-        paginationTotalRows={paginationTotalRows}
-        paginationPerPage={paginationPerPage}
-        onChangePage={onChangePage}
-        paginationServer={paginationServer}
-        onChangeRowsPerPage={onChangeRowsPerPage}
-        paginationRowsPerPageOptions={DEFAULT_PAGINATION_OPTIONS}
-        paginationResetDefaultPage={resetDefaultPage}
-        progressPending={tableLoading}
-        progressComponent={<Loading />}
-      />
+    <>
+      {isSecondResize ? (
+        <div className="rental-card-view">
+          {tableLoading ? (
+            <Loading />
+          ) : (
+            rentals.map((rental) => (
+              <RentalCard
+                key={rental.id}
+                rental={rental}
+                onView={(record) => {
+                  setSelectedRecord(record);
+                  setOpenViewRental(true);
+                }}
+                onReturn={(record) => {
+                  setSelectedRecord(record);
+                  setOpeningReturnModal(true);
+                }}
+                onUndoReturn={(record) => {
+                  setSelectedRecord(record);
+                  setOpeningUndoReturnModal(true);
+                }}
+                onEdit={(record) => {
+                  setSelectedRecord(record);
+                  setOpenEditRental(true);
+                }}
+                onDelete={(record) => {
+                  setSelectedRecord(record);
+                  setOpenDelete(true);
+                }}
+              />
+            ))
+          )}
+        </div>
+      ) : (
+        <div className="my-table">
+          <DataTable
+            data={rentals}
+            columns={filteredColumns}
+            pagination={pagination}
+            paginationTotalRows={paginationTotalRows}
+            paginationPerPage={paginationPerPage}
+            onChangePage={onChangePage}
+            paginationServer={paginationServer}
+            onChangeRowsPerPage={onChangeRowsPerPage}
+            paginationRowsPerPageOptions={DEFAULT_PAGINATION_OPTIONS}
+            paginationResetDefaultPage={resetDefaultPage}
+            progressPending={tableLoading}
+            progressComponent={<Loading />}
+          />
+        </div>
+      )}
 
       {openDelete && selectedRecord && (
         <ConfirmationModal
@@ -355,6 +404,6 @@ export default function RentalTable({
           />
         </MyModal>
       )}
-    </div>
+    </>
   );
 }

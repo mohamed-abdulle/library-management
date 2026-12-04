@@ -31,7 +31,7 @@ export default function CustomerRentalHistory({ customer, onClose }: Props) {
   const [tableLoading, setTableLoading] = useState(false);
   const getCustomerRentals = () => {
     setTableLoading(true);
-     getCustomerRentalsAPI(customer.id, filter)
+    getCustomerRentalsAPI(customer.id, filter)
       .then((res) => {
         const { data, counts } = res.data || {};
 
@@ -46,7 +46,6 @@ export default function CustomerRentalHistory({ customer, onClose }: Props) {
 
   useEffect(() => {
     getCustomerRentals();
-   
   }, [customer.id, filter]);
 
   return (
@@ -130,15 +129,13 @@ export default function CustomerRentalHistory({ customer, onClose }: Props) {
               </div>
             </div>
             <div className="model-table-content">
-              
-                <RentalTable
-                  rentals={rentals}
-                  getRentals={getCustomerRentals}
-                  hideColumns={["customer", "staff", "overdueDays"]}
-                  paginationServer={false}
-                  tableLoading={tableLoading}
-                />
-              
+              <RentalTable
+                rentals={rentals}
+                getRentals={getCustomerRentals}
+                hideColumns={["customer", "staff"]}
+                paginationServer={false}
+                tableLoading={tableLoading}
+              />
             </div>
           </MyModalBody>
         </>

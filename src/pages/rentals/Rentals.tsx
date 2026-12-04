@@ -97,7 +97,7 @@ export default function Rentals() {
           <RentalTable
             rentals={rentalData}
             getRentals={getRentals}
-            hideColumns={["overdueDays"]}
+            hideColumns={[]}
             paginationTotalRows={pagination.totalRecords}
             paginationPerPage={pageSize}
             tableLoading={tableLoading}

@@ -118,25 +118,6 @@ export default function Dashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 gap-x-6 mb-4">
               <div className="dashboard-card">
                 <div className="dash-card-title-bar">
-                  <h5>Recent Rentals</h5>
-                  <MyButton
-                    title="See More"
-                    link
-                    icon={<MoveRight />}
-                    iconRight
-                    onClick={() => navigate("/rentals")}
-                  />
-                </div>
-                <RentalTable
-                  rentals={dashboardData.recentRentals}
-                  getRentals={() => {}}
-                  showColumns={["customer", "book", "rentedDate", "dueDate"]}
-                  pagination={false}
-                  isCompact
-                />
-              </div>
-              <div className="dashboard-card">
-                <div className="dash-card-title-bar">
                   <h5>Overdue Rentals</h5>
                   <MyButton
                     title="See More"
@@ -149,9 +130,26 @@ export default function Dashboard() {
                 <RentalTable
                   rentals={dashboardData.overdueRentals}
                   getRentals={() => {}}
-                  showColumns={["customer", "book", "dueDate", "overdueDays"]}
+                  showColumns={["customer", "book", "overdueDays"]}
                   pagination={false}
-                  isCompact
+                />
+              </div>
+              <div className="dashboard-card">
+                <div className="dash-card-title-bar">
+                  <h5>Recent Rentals</h5>
+                  <MyButton
+                    title="See More"
+                    link
+                    icon={<MoveRight />}
+                    iconRight
+                    onClick={() => navigate("/rentals")}
+                  />
+                </div>
+                <RentalTable
+                  rentals={dashboardData.recentRentals}
+                  getRentals={() => {}}
+                  showColumns={["customer", "book", "overdueDays"]}
+                  pagination={false}
                 />
               </div>
             </div>

@@ -1,0 +1,60 @@
+
+.rental-card
+  display: flex
+  flex-direction: column
+  gap: 10px
+  padding: 12px 14px
+  margin: 16px 0
+  background: var(--color-surface-primary)
+  box-shadow: 0 0 4px var(--color-border-shadow)
+  border-radius: 8px
+
+  .rental-card-people,
+  .rental-card-dates,
+  .rental-card-footer,
+  .rental-card-header
+    display: flex
+    align-items: center
+    justify-content: space-between
+    gap: 8px
+
+  .rental-card-book
+    font-size: 15px
+    font-weight: 600
+    margin: 0
+    overflow: hidden
+    text-overflow: ellipsis
+    //white-space: nowrap
+
+  .rental-card-info
+    display: flex
+    flex-direction: column
+    gap: 3px
+    min-width: 0
+    font-size: 12px
+
+  
+
+  .rental-card-align-end
+    align-items: flex-end
+    text-align: right
+
+  .rental-card-label
+    font-size: 10px
+    color: var(--color-text-secondary)
+    text-transform: uppercase
+    letter-spacing: 0.3px
+
+  .rental-card-value
+    font-weight: 500
+
+  .rental-card-overdue
+    display: flex
+    align-items: center
+    gap: 8px
+    font-size: 12px
+    color: var(--color-text-secondary)
+
+    .rental-card-overdue-value
+      font-size: 15px
+   
